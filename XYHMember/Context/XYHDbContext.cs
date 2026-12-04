@@ -199,6 +199,7 @@ namespace XYHMember.Context
         public decimal? 折扣 { get; set; }
         public decimal? 微信 { get; set; }
         public decimal? 支付宝 { get; set; }
+        public decimal? 银行卡 { get; set; }
         public decimal? 实际支付 { get; set; }
         public string 折扣比例 { get; set; }
         public string 备注 { get; set; }
@@ -261,6 +262,7 @@ namespace XYHMember.Context
         public decimal? 折扣 { get; set; }
         public decimal? 微信 { get; set; }
         public decimal? 支付宝 { get; set; }
+        public decimal? 银行卡 { get; set; }
         public decimal? 实际支付 { get; set; }
     }
 

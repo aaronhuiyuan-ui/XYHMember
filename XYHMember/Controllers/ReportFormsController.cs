@@ -84,8 +84,9 @@ WITH sfrbb AS (
 		ISNULL( d.折扣, 0 ) AS 折扣,
 		ISNULL( d.微信, 0 ) AS 微信,
 		ISNULL( d.支付宝, 0 ) AS 支付宝,
-        ISNULL( d.现金, 0 ) + ISNULL( d.POS, 0 ) + ISNULL( d.储值卡, 0 ) + 
-	    ISNULL( d.微信, 0 ) + ISNULL( d.支付宝, 0 ) AS 实际支付,
+		ISNULL( d.银行卡, 0 ) AS 银行卡,
+        ISNULL( d.现金, 0 ) + ISNULL( d.POS, 0 ) + ISNULL( d.储值卡, 0 ) +
+	    ISNULL( d.微信, 0 ) + ISNULL( d.支付宝, 0 ) + ISNULL( d.银行卡, 0 ) AS 实际支付,
         d.折扣比例,d.备注
         
 	FROM
@@ -114,12 +115,13 @@ WITH sfrbb AS (
 			SUM ( CASE WHEN 支付方式 = 6 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 折扣,
 			SUM ( CASE WHEN 支付方式 = 31 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 微信,
 			SUM ( CASE WHEN 支付方式 = 32 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 支付宝,
+			SUM ( CASE WHEN 支付方式 = 35 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 银行卡,
             max(fghis5.dbo.ExtractFieldValue(备注, '备注')) AS 备注,
             max(fghis5.dbo.ExtractFieldValue(备注, '折扣比例')) AS 折扣比例
 		FROM
 			fghis5..门诊_收费支付表 
 		WHERE
-			支付方式 IN ( 0, 1, 4, 6, 31, 32 ) 
+			支付方式 IN ( 0, 1, 4, 6, 31, 32, 35 )
 		GROUP BY
 			结帐ID
 		) d ON b.结帐ID = d.结帐ID 
@@ -149,7 +151,8 @@ WITH sfrbb AS (
 		d.储值卡,
 		d.折扣,
 		d.微信,
-		d.支付宝,d.折扣比例,d.备注
+		d.支付宝,
+		d.银行卡,d.折扣比例,d.备注
 		UNION ALL
 	SELECT
 		COALESCE(gm.就诊id, gm2.就诊id) AS 就诊id,
@@ -184,8 +187,9 @@ WITH sfrbb AS (
 		ISNULL( d.折扣, 0 ) AS 折扣,
 		ISNULL( d.微信, 0 ) AS 微信,
 		ISNULL( d.支付宝, 0 ) AS 支付宝,
-        ISNULL( d.现金, 0 ) + ISNULL( d.POS, 0 ) + ISNULL( d.储值卡, 0 ) + 
-	    ISNULL( d.微信, 0 ) + ISNULL( d.支付宝, 0 ) AS 实际支付,
+		ISNULL( d.银行卡, 0 ) AS 银行卡,
+        ISNULL( d.现金, 0 ) + ISNULL( d.POS, 0 ) + ISNULL( d.储值卡, 0 ) +
+	    ISNULL( d.微信, 0 ) + ISNULL( d.支付宝, 0 ) + ISNULL( d.银行卡, 0 ) AS 实际支付,
         d.折扣比例,d.备注
 	FROM
 		fghis5..系统_病人基本信息表 a
@@ -199,12 +203,13 @@ WITH sfrbb AS (
 			SUM ( CASE WHEN 支付方式 = 6 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 折扣,
 			SUM ( CASE WHEN 支付方式 = 31 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 微信,
 			SUM ( CASE WHEN 支付方式 = 32 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 支付宝,
+			SUM ( CASE WHEN 支付方式 = 35 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 银行卡,
             max(fghis5.dbo.ExtractFieldValue(备注, '备注')) AS 备注,
             max(fghis5.dbo.ExtractFieldValue(备注, '折扣比例')) AS 折扣比例
 		FROM
 			fghis5..门诊_挂号支付表 
 		WHERE
-			支付方式 IN ( 0, 1, 4, 6, 31, 32 ) 
+			支付方式 IN ( 0, 1, 4, 6, 31, 32, 35 )
 		GROUP BY
 			结帐ID
 		) d ON b.结帐ID = d.结帐ID 
@@ -257,8 +262,9 @@ SELECT
 	SUM ( 折扣 ) AS 折扣,
 	SUM ( 微信 ) AS 微信,
 	SUM ( 支付宝 ) AS 支付宝,
-	SUM ( 现金 ) + SUM ( POS ) + SUM ( 储值卡 ) + 
-    SUM ( 微信 ) + SUM ( 支付宝 ) AS 实际支付,
+	SUM ( 银行卡 ) AS 银行卡,
+	SUM ( 现金 ) + SUM ( POS ) + SUM ( 储值卡 ) +
+    SUM ( 微信 ) + SUM ( 支付宝 ) + SUM ( 银行卡 ) AS 实际支付,
      '' 折扣比例,'' 备注
 FROM
 	sfrbb";
@@ -321,7 +327,7 @@ FROM
                 var 支付表 = 收费 ? "FGHIS5_MZ.dbo.门诊_收费支付表" : "FGHIS5_MZ.dbo.门诊_挂号支付表";
                 var 支付记录 = db.Database.SqlQuery<PaymentNoteRow>(
                     "SELECT 流水号, 支付方式, 备注 FROM " + 支付表 +
-                    " WHERE 结帐ID = @结帐ID AND 支付方式 IN (0,1,4,6,31,32) ORDER BY 流水号",
+                    " WHERE 结帐ID = @结帐ID AND 支付方式 IN (0,1,4,6,31,32,35) ORDER BY 流水号",
                     new SqlParameter("@结帐ID", 结帐ID)).ToList();
 
                 return Json(new
@@ -387,7 +393,7 @@ FROM
                 // 取现有值用于比对，没变的行不写回去
                 var 现有 = db.Database.SqlQuery<PaymentNoteRow>(
                     "SELECT 流水号, 支付方式, 备注 FROM " + 支付表 +
-                    " WHERE 结帐ID = @结帐ID AND 支付方式 IN (0,1,4,6,31,32)",
+                    " WHERE 结帐ID = @结帐ID AND 支付方式 IN (0,1,4,6,31,32,35)",
                     new SqlParameter("@结帐ID", 结帐ID)).ToList()
                     .ToDictionary(p => p.流水号);
 
@@ -442,7 +448,7 @@ FROM
         }
 
         // 日报表支付子查询里统计的支付方式，弹框下拉只允许这几种
-        private static readonly int[] 允许支付方式 = { 0, 1, 4, 6, 31, 32 };
+        private static readonly int[] 允许支付方式 = { 0, 1, 4, 6, 31, 32, 35 };
 
         /// <summary>
         /// 取最内层异常消息，EF 会把真实 SQL 错误包在 InnerException 里
@@ -706,10 +712,11 @@ WITH sfrbb AS (
     ISNULL(d.储值卡, 0) AS 储值卡,
     ISNULL(d.折扣, 0) AS 折扣,
     ISNULL(d.微信, 0) AS 微信,
-    ISNULL(d.支付宝, 0) AS 支付宝, 
+    ISNULL(d.支付宝, 0) AS 支付宝,
+    ISNULL(d.银行卡, 0) AS 银行卡,
     -- 新增实际支付字段
-    ISNULL(d.现金, 0) + ISNULL(d.POS, 0) + ISNULL(d.储值卡, 0) + 
-    ISNULL(d.微信, 0) + ISNULL(d.支付宝, 0) AS 实际支付
+    ISNULL(d.现金, 0) + ISNULL(d.POS, 0) + ISNULL(d.储值卡, 0) +
+    ISNULL(d.微信, 0) + ISNULL(d.支付宝, 0) + ISNULL(d.银行卡, 0) AS 实际支付
 FROM
     fghis5..系统_病人基本信息表 a
     LEFT JOIN fghis5..门诊_收费发票表 b ON a.门诊号 = b.门诊号
@@ -735,11 +742,12 @@ FROM
             SUM(CASE WHEN 支付方式 = 4 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END) AS 储值卡,
             SUM(CASE WHEN 支付方式 = 6 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END) AS 折扣,
             SUM(CASE WHEN 支付方式 = 31 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END) AS 微信,
-            SUM(CASE WHEN 支付方式 = 32 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END) AS 支付宝 
+            SUM(CASE WHEN 支付方式 = 32 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END) AS 支付宝,
+            SUM(CASE WHEN 支付方式 = 35 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END) AS 银行卡
         FROM
             fghis5..门诊_收费支付表 
         WHERE
-            支付方式 IN (0, 1, 4, 6, 31, 32) 
+            支付方式 IN (0, 1, 4, 6, 31, 32, 35)
         GROUP BY
             结帐ID 
     ) d ON b.结帐ID = d.结帐ID 
@@ -768,7 +776,8 @@ WHERE
     d.储值卡,
     d.折扣,
     d.微信,
-    d.支付宝 
+    d.支付宝,
+    d.银行卡
 		UNION ALL
 	SELECT
 		COALESCE(gm.就诊id, gm2.就诊id) AS 就诊id,
@@ -801,10 +810,11 @@ WHERE
 		ISNULL( d.储值卡, 0 ) AS 储值卡,
 		ISNULL( d.折扣, 0 ) AS 折扣,
 		ISNULL( d.微信, 0 ) AS 微信,
-		ISNULL( d.支付宝, 0 ) AS 支付宝, 
+		ISNULL( d.支付宝, 0 ) AS 支付宝,
+		ISNULL( d.银行卡, 0 ) AS 银行卡, 
 		
-		ISNULL( d.现金, 0 ) + ISNULL( d.POS, 0 ) + ISNULL( d.储值卡, 0 ) + 
-    ISNULL( d.微信, 0 ) + ISNULL( d.支付宝, 0 ) AS 实际支付
+		ISNULL( d.现金, 0 ) + ISNULL( d.POS, 0 ) + ISNULL( d.储值卡, 0 ) +
+    ISNULL( d.微信, 0 ) + ISNULL( d.支付宝, 0 ) + ISNULL( d.银行卡, 0 ) AS 实际支付
 		
 	FROM
 		fghis5..系统_病人基本信息表 a
@@ -817,11 +827,12 @@ WHERE
 			SUM ( CASE WHEN 支付方式 = 4 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 储值卡,
 			SUM ( CASE WHEN 支付方式 = 6 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 折扣,
 			SUM ( CASE WHEN 支付方式 = 31 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 微信,
-			SUM ( CASE WHEN 支付方式 = 32 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 支付宝 
+			SUM ( CASE WHEN 支付方式 = 32 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 支付宝,
+			SUM ( CASE WHEN 支付方式 = 35 AND ABS(支付金额) >= 0.01 THEN 支付金额 ELSE 0 END ) AS 银行卡
 		FROM
-			fghis5..门诊_挂号支付表 
+			fghis5..门诊_挂号支付表
 		WHERE
-			支付方式 IN ( 0, 1, 4, 6, 31, 32 ) 
+			支付方式 IN ( 0, 1, 4, 6, 31, 32, 35 )
 		GROUP BY
 			结帐ID 
 		) d ON b.结帐ID = d.结帐ID 
@@ -858,6 +869,7 @@ SELECT * FROM (
     sum(折扣) 折扣,
     sum(微信) 微信,
     sum(支付宝) 支付宝,
+    sum(银行卡) 银行卡,
     sum(实际支付) 实际支付
   FROM sfrbb 
   GROUP BY 结帐日期, COALESCE(接诊医生,'')
@@ -884,6 +896,7 @@ SELECT * FROM (
     sum(折扣) 折扣,
     sum(微信) 微信,
     sum(支付宝) 支付宝,
+    sum(银行卡) 银行卡,
     sum(实际支付) 实际支付
   FROM sfrbb
 ) tt 

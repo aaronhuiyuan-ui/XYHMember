@@ -389,6 +389,7 @@
                                     <th>折扣金额</th>
                                     <th>微信</th>
                                     <th>支付宝</th>
+                                    <th>银行卡</th>
                                     <th>实际支付</th>
                                     <th>折扣比例</th>
                                     <th>备注</th>
@@ -448,6 +449,7 @@
                                         <td>@result.折扣</td>
                                         <td>@result.微信</td>
                                         <td>@result.支付宝</td>
+                                        <td>@result.银行卡</td>
                                         <td>@result.实际支付</td>
                                         <td>@result.折扣比例</td>
                                         <td>@result.备注</td>
@@ -702,7 +704,8 @@ document.getElementById('exportButton').addEventListener('click', function () {
     // 1 在报表里那列的表头就是"二维码"（模型属性名还叫 POS）
     var payTypes = [
         { code: 0, name: '现金' }, { code: 1, name: '二维码' }, { code: 4, name: '储值卡' },
-        { code: 6, name: '折扣' }, { code: 31, name: '微信' }, { code: 32, name: '支付宝' }
+        { code: 6, name: '折扣' }, { code: 31, name: '微信' }, { code: 32, name: '支付宝' },
+        { code: 35, name: '银行卡' }
     ];
 
     function escapeAttr(s) {

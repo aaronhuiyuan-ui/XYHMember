@@ -398,10 +398,10 @@ namespace XYHMember.Controllers
                     比例Params.Add(new SqlParameter("@执行人岗位", 执行人岗位));
                 var 比例 = db.Database.SqlQuery<decimal?>(比例Sql, 比例Params.ToArray()).FirstOrDefault();
 
-                // 提成基数：该项目占整单比例分摊。默认按实际支付（实付=现金/POS/微信/支付宝 0/1/31/32，不含折扣6/储值卡4）；
+                // 提成基数：该项目占整单比例分摊。默认按实际支付（实付=现金/POS/微信/支付宝/银行卡 0/1/31/32/35，不含折扣6/储值卡4）；
                 // 套餐名含"免单专用"时不按实际支付，按整单总金额计
                 var 整单实付 = db.Database.SqlQuery<decimal>(
-                    @"SELECT ISNULL(SUM(CASE WHEN 支付方式 IN (0,1,31,32) THEN 支付金额 ELSE 0 END),0)
+                    @"SELECT ISNULL(SUM(CASE WHEN 支付方式 IN (0,1,31,32,35) THEN 支付金额 ELSE 0 END),0)
                       FROM fghis5..门诊_收费支付表 WHERE 结帐ID = @结帐ID",
                     new SqlParameter("@结帐ID", 结帐ID)).FirstOrDefault();
                 var 整单总金额 = db.Database.SqlQuery<decimal?>(
@@ -647,7 +647,7 @@ namespace XYHMember.Controllers
                                      ORDER BY CASE WHEN x.岗位 <> '' AND LTRIM(RTRIM(ISNULL(cc.岗位,''))) = x.岗位 THEN 0 ELSE 1 END,
                                                 CASE WHEN ISNULL(LTRIM(RTRIM(cc.套餐名称)),'') = ISNULL(LTRIM(RTRIM(b.套餐名称)),'')
                                                      THEN 0 ELSE 1 END) c
-                        OUTER APPLY (SELECT (SELECT ISNULL(SUM(CASE WHEN 支付方式 IN (0,1,31,32) THEN 支付金额 ELSE 0 END), 0)
+                        OUTER APPLY (SELECT (SELECT ISNULL(SUM(CASE WHEN 支付方式 IN (0,1,31,32,35) THEN 支付金额 ELSE 0 END), 0)
                                              FROM fghis5..门诊_收费支付表 pp WHERE pp.结帐ID = b.结帐ID) AS 实付,
                                             (SELECT ISNULL(总金额, 0) FROM fghis5..门诊_收费发票表 xx WHERE xx.结帐ID = b.结帐ID) AS 总金额
                                      ) fee
@@ -708,7 +708,7 @@ namespace XYHMember.Controllers
                                                       CASE WHEN ISNULL(LTRIM(RTRIM(cc.套餐名称)),'') = ISNULL(LTRIM(RTRIM(b.套餐名称)),'')
                                                            THEN 0 ELSE 1 END) c
                                 OUTER APPLY (
-                                    SELECT (SELECT ISNULL(SUM(CASE WHEN 支付方式 IN (0,1,31,32) THEN 支付金额 ELSE 0 END), 0)
+                                    SELECT (SELECT ISNULL(SUM(CASE WHEN 支付方式 IN (0,1,31,32,35) THEN 支付金额 ELSE 0 END), 0)
                                             FROM fghis5..门诊_收费支付表 pp WHERE pp.结帐ID = b.结帐ID) AS 实付,
                                            (SELECT ISNULL(总金额, 0) FROM fghis5..门诊_收费发票表 xx WHERE xx.结帐ID = b.结帐ID) AS 总金额
                                 ) fee
