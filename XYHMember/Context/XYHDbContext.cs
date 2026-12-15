@@ -556,6 +556,8 @@ namespace XYHMember.Context
         public int? 已执行次数 { get; set; }
         public string 是否结束 { get; set; }
         public string 来源 { get; set; }
+        public string 开单医生 { get; set; }
+        public string 开单时间 { get; set; }
     }
 
     //处方结果本地缓存
